@@ -208,23 +208,35 @@ function assembleStyles() {
 					return 90 + (code - 8);
 				}
 
-				let red;
-				let green;
-				let blue;
-
 				if (code >= 232) {
-					red = (((code - 232) * 10) + 8) / 255;
-					green = red;
-					blue = red;
-				} else {
-					code -= 16;
+					// Grayscale ramp: map to the nearest of black, bright black
+					// (gray), white and bright white in the 16-color palette.
+					// The generic rounding below only ever produces black or
+					// white, so near-white grays rendered dim instead of bright.
+					const gray = (((code - 232) * 10) + 8) / 255;
 
-					const remainder = code % 36;
+					if (gray < 0.25) {
+						return 30;
+					}
 
-					red = Math.floor(code / 36) / 5;
-					green = Math.floor(remainder / 6) / 5;
-					blue = (remainder % 6) / 5;
+					if (gray < 0.625) {
+						return 90;
+					}
+
+					if (gray < 0.875) {
+						return 37;
+					}
+
+					return 97;
 				}
+
+				code -= 16;
+
+				const remainder = code % 36;
+
+				const red = Math.floor(code / 36) / 5;
+				const green = Math.floor(remainder / 6) / 5;
+				const blue = (remainder % 6) / 5;
 
 				const value = Math.max(red, green, blue) * 2;
 
